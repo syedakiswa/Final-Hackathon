@@ -1,22 +1,43 @@
-
 const express = require("express");
 const Provider = require("../models/Provider");
 const authMiddleware = require("../middleware/authMiddleware");
 const roleMiddleware = require("../middleware/roleMiddleware");
 const Booking = require("../models/Booking");
 const Payment = require("../models/Payment");
+const User = require("../models/User");
 
 const router = express.Router();
 
-// Get all pending applications
+// Get all customers
+router.get(
+    "/customers",
+    authMiddleware,
+    roleMiddleware("Admin"),
+    async (req, res) => {
+        try {
+            const customers = await User.find({ role: "Customer" })
+                .select("-password")
+                .sort({ createdAt: -1 });
+
+            res.status(200).json(customers);
+
+        } catch (error) {
+            res.status(500).json({
+                message: error.message
+            });
+        }
+    }
+);
+
+// Get all providers
 router.get(
     "/providers",
     authMiddleware,
     roleMiddleware("Admin"),
     async (req, res) => {
         try {
-            const providers = await Provider.find({
-                status: "Pending"
+            const providers = await Provider.find().sort({
+                createdAt: -1
             });
 
             res.status(200).json(providers);
@@ -28,7 +49,6 @@ router.get(
         }
     }
 );
-
 // Verify or reject provider
 router.patch(
     "/providers/:id",
@@ -47,7 +67,7 @@ router.patch(
             const provider = await Provider.findByIdAndUpdate(
                 req.params.id,
                 { status },
-                { new: true, runValidators: true }
+                { returnDocument: "after", runValidators: true }
             );
 
             if (!provider) {
@@ -203,29 +223,12 @@ router.get(
         try {
             const totalBookings = await Booking.countDocuments();
 
-            const requested = await Booking.countDocuments({
-                status: "Requested"
-            });
-
-            const accepted = await Booking.countDocuments({
-                status: "Accepted"
-            });
-
-            const onTheWay = await Booking.countDocuments({
-                status: "On the way"
-            });
-
-            const inProgress = await Booking.countDocuments({
-                status: "In Progress"
-            });
-
-            const completed = await Booking.countDocuments({
-                status: "Completed"
-            });
-
-            const cancelled = await Booking.countDocuments({
-                status: "Cancelled"
-            });
+            const requested = await Booking.countDocuments({ status: "Requested" });
+            const accepted = await Booking.countDocuments({ status: "Accepted" });
+            const onTheWay = await Booking.countDocuments({ status: "On the way" });
+            const inProgress = await Booking.countDocuments({ status: "In Progress" });
+            const completed = await Booking.countDocuments({ status: "Completed" });
+            const cancelled = await Booking.countDocuments({ status: "Cancelled" });
 
             const categoryStats = await Booking.aggregate([
                 {

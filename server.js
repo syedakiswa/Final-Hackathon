@@ -38,6 +38,7 @@ mongoose.connect(process.env.MONGO_URI)
             console.log(`Server running on ${PORT}`);
         });
     })
-    .catch((error) => {
-        console.log("Server Error:", error.message);
-    });
+    .catch(error => {
+  console.log("MongoDB Connection Failed!");
+  console.log(error);
+});

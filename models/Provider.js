@@ -2,37 +2,75 @@
 const mongoose = require("mongoose");
 
 const providerSchema = new mongoose.Schema({
+  providerId: {
+    type: String,
+    unique: true,
+    sparse: true
+  },
 
-    user: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-        required: true
-    },
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+  },
 
-    serviceCategory: {
-        type: String,
-        required: true
-    },
+  providerName: {
+    type: String,
+    default: ""
+  },
 
-    phone: {
-        type: String,
-        required: true
-    },
+  serviceId: {
+    type: String,
+    default: ""
+  },
 
-    address: {
-        type: String,
-        required: true
-    },
+  serviceCategory: {
+    type: String,
+    required: true
+  },
 
-    documents: [{
-        type: String
-    }],
+  phone: {
+    type: String,
+    default: ""
+  },
 
-    status: {
-        type: String,
-        enum: ["Pending", "Verified", "Rejected"],
-        default: "Pending"
-    }
+  address: {
+    type: String,
+    default: ""
+  },
+
+  areasServed: [{
+    type: String
+  }],
+
+  ratingAvg: {
+    type: Number,
+    default: 0
+  },
+
+  yearsExperience: {
+    type: Number,
+    default: 0
+  },
+
+  verified: {
+    type: Boolean,
+    default: false
+  },
+
+  joinedDate: {
+    type: Date
+  },
+
+  documents: [{
+    type: String
+  }],
+
+  status: {
+    type: String,
+    enum: ["Pending", "Verified", "Rejected"],
+    default: "Pending"
+  }
 
 }, { timestamps: true });
 
